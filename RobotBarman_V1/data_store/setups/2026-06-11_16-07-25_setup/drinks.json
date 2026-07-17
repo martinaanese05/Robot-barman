@@ -1,0 +1,47 @@
+{
+  "setup_timestamp": "2026-06-11_16-07-25",
+  "drinks": [
+    {
+      "id": 1,
+      "name": "Asperastra drink",
+      "ingredients": [
+        {
+          "bottle_id": 1,
+          "bottle_name": "Bottiglia1",
+          "shots": 1
+        },
+        {
+          "bottle_id": 2,
+          "bottle_name": "Bottiglia2",
+          "shots": 2
+        },
+        {
+          "bottle_id": 1,
+          "bottle_name": "Bottiglia1",
+          "shots": 1
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "aaa",
+      "ingredients": [
+        {
+          "bottle_id": 1,
+          "bottle_name": "Bottiglia1",
+          "shots": 1
+        },
+        {
+          "bottle_id": 2,
+          "bottle_name": "Bottiglia2",
+          "shots": 2
+        },
+        {
+          "bottle_id": 3,
+          "bottle_name": "Bottiglia3",
+          "shots": 1
+        }
+      ]
+    }
+  ]
+}

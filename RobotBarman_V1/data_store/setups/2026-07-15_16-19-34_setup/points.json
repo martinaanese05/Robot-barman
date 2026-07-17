@@ -1,0 +1,311 @@
+{
+  "setup_timestamp": "2026-07-15_16-19-34",
+  "points": [
+    {
+      "name": "Home Position",
+      "joints": [
+        -0.0023,
+        0.0021,
+        0.0012,
+        -0.0018,
+        -0.0017,
+        0.0
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Start - Point 1",
+      "joints": [
+        -63.7887,
+        23.3784,
+        95.1318,
+        -1.5846,
+        -7.2067,
+        -35.3191
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Start - Point 2",
+      "joints": [
+        -47.4718,
+        32.4716,
+        115.3871,
+        0.2793,
+        -1.6149,
+        -57.0107
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Glass - Approach",
+      "joints": [
+        -33.5966,
+        41.9097,
+        107.2268,
+        -3.5295,
+        -3.5828,
+        -56.0016
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Glass - Grasp (gripper closes)",
+      "joints": [
+        -29.5643,
+        44.6039,
+        103.257,
+        -6.0553,
+        -2.2208,
+        -56.0938
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Glass - Lift",
+      "joints": [
+        -29.5519,
+        41.4109,
+        103.2046,
+        -6.0268,
+        -2.2223,
+        -55.9877
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Glass - Move to Table",
+      "joints": [
+        -19.6245,
+        25.8386,
+        128.6332,
+        4.7619,
+        -7.1758,
+        -74.3483
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Glass - Place Down",
+      "joints": [
+        -8.8607,
+        22.2438,
+        151.4562,
+        1.9262,
+        -17.1816,
+        -89.3785
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Safe Point",
+      "joints": [
+        -8.8607,
+        22.2438,
+        151.4562,
+        1.9262,
+        -17.1816,
+        -89.3785
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 1 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 1 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 2 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 2 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 3 - Approach",
+      "joints": [
+        50.1092,
+        27.5116,
+        129.9765,
+        -16.7844,
+        -1.7495,
+        -51.1997
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 3 - Pour",
+      "joints": [
+        50.3008,
+        21.3128,
+        130.401,
+        -15.549,
+        -3.8803,
+        -45.8301
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 4 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 4 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 5 - Approach",
+      "joints": [
+        41.2353,
+        26.965,
+        132.1312,
+        19.192,
+        39.5693,
+        -89.3629
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 5 - Pour",
+      "joints": [
+        40.9736,
+        14.7793,
+        129.1598,
+        43.1926,
+        45.4164,
+        -89.5317
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 6 - Approach",
+      "joints": [
+        32.048,
+        27.78,
+        123.4392,
+        32.7787,
+        36.4566,
+        -92.1016
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 6 - Pour",
+      "joints": [
+        32.2954,
+        21.4358,
+        119.8595,
+        46.9111,
+        36.4598,
+        -92.103
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 7 - Approach",
+      "joints": [
+        21.3003,
+        37.1364,
+        109.7562,
+        -3.3343,
+        1.1392,
+        -53.4489
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 7 - Pour",
+      "joints": [
+        20.5072,
+        31.8323,
+        110.7288,
+        -5.7199,
+        -2.064,
+        -47.2681
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 8 - Approach",
+      "joints": [
+        17.302,
+        41.8185,
+        98.9698,
+        2.4139,
+        0.3952,
+        -56.5042
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 8 - Pour",
+      "joints": [
+        17.5286,
+        38.5646,
+        96.5401,
+        2.4966,
+        -3.0004,
+        -48.9027
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Serve - Grasp Glass",
+      "joints": [
+        -19.6245,
+        25.8386,
+        128.6332,
+        4.7619,
+        -7.1758,
+        -74.3483
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Serve - Move to Customer",
+      "joints": [
+        -29.5519,
+        41.4109,
+        103.2047,
+        -6.0268,
+        -2.2227,
+        -55.9878
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Serve - Place Glass (gripper opens)",
+      "joints": [
+        -29.5643,
+        44.6039,
+        103.257,
+        -6.0553,
+        -2.2213,
+        -56.0938
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Return - Home Position",
+      "joints": [
+        -39.9651,
+        38.6065,
+        113.0283,
+        -22.2041,
+        -9.1613,
+        -38.6884
+      ],
+      "recorded": true
+    }
+  ]
+}

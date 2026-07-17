@@ -1,0 +1,9 @@
+bottle_id,bottle_name,content_type,initial_volume_ml,slot
+1,Bottiglia 1,,500.0,1
+2,Bottiglia2,,500.0,2
+3,Bottiglia3,,500.0,3
+4,Bottiglia4,,500.0,4
+5,Bottiglia5,,500.0,5
+6,Bottiglia6,,500.0,6
+7,Bottiglia7,,500.0,7
+8,Bottiglia8,,500.0,8

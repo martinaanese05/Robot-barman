@@ -1,0 +1,150 @@
+{
+  "setup_timestamp": "2026-07-16_15-33-23",
+  "points": [
+    {
+      "name": "Home Position",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Start - Point 1",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Start - Point 2",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Glass - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Glass - Grasp (gripper closes)",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Glass - Lift",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Glass - Move to Table",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Glass - Place Down",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Safe Point",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 1 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 1 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 2 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 2 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 3 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 3 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 4 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 4 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 5 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 5 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 6 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 6 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 7 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 7 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 8 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 8 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Serve - Grasp Glass",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Serve - Move to Customer",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Serve - Place Glass (gripper opens)",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Return - Home Position",
+      "joints": null,
+      "recorded": false
+    }
+  ]
+}

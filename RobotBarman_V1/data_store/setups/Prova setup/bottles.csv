@@ -1,0 +1,4 @@
+bottle_id,bottle_name,content_type,initial_volume_ml
+1,Provabott1,Alcohol,500.0
+2,Provabott2,Alcohol,1000.0
+3,aa,bb,500.0

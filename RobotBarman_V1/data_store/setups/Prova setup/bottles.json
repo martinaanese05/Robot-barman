@@ -1,0 +1,23 @@
+{
+  "setup_timestamp": "2026-05-27_08-42-34",
+  "bottles": [
+    {
+      "id": 1,
+      "name": "Provabott1",
+      "content": "Alcohol",
+      "initial_volume_ml": 500.0
+    },
+    {
+      "id": 2,
+      "name": "Provabott2",
+      "content": "Alcohol",
+      "initial_volume_ml": 1000.0
+    },
+    {
+      "id": 3,
+      "name": "aa",
+      "content": "bb",
+      "initial_volume_ml": 500.0
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+bottle_id,bottle_name,content_type,initial_volume_ml,slot
+5,Tequila,,500.0,1
+6,Vodka,,500.0,2
+7,Rum,,500.0,3
+8,Aperol,,500.0,4
+9,Gin,,500.0,5
+10,Still water,,500.0,6
+11,Campari,,500.0,7
+12,White wine,,500.0,8

@@ -1,0 +1,61 @@
+{
+  "setup_timestamp": "2026-05-27_08-41-00_sample",
+  "bottles": [
+    {
+      "id": 1,
+      "name": "Vodka Bottle",
+      "content": "Vodka",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 320.0,
+      "slot": 0
+    },
+    {
+      "id": 2,
+      "name": "Lime Juice Bottle",
+      "content": "Lime Juice",
+      "initial_volume_ml": 250.0,
+      "current_volume_ml": 160.0,
+      "slot": 0
+    },
+    {
+      "id": 3,
+      "name": "Cola Bottle",
+      "content": "Cola",
+      "initial_volume_ml": 1000.0,
+      "current_volume_ml": 940.0,
+      "slot": 0
+    },
+    {
+      "id": 4,
+      "name": "Rum Bottle",
+      "content": "Rum",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 470.0,
+      "slot": 0
+    },
+    {
+      "id": 5,
+      "name": "Tonic Bottle",
+      "content": "Tonic Water",
+      "initial_volume_ml": 750.0,
+      "current_volume_ml": 690.0,
+      "slot": 0
+    },
+    {
+      "id": 6,
+      "name": "Bottle1",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 440.0,
+      "slot": 1
+    },
+    {
+      "id": 7,
+      "name": "Bottle2",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 380.0,
+      "slot": 2
+    }
+  ]
+}

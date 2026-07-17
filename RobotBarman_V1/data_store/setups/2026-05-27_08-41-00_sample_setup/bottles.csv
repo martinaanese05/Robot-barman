@@ -1,0 +1,8 @@
+bottle_id,bottle_name,content_type,initial_volume_ml,slot
+1,Vodka Bottle,Vodka,500.0,0
+2,Lime Juice Bottle,Lime Juice,250.0,0
+3,Cola Bottle,Cola,1000.0,0
+4,Rum Bottle,Rum,500.0,0
+5,Tonic Bottle,Tonic Water,750.0,0
+6,Bottle1,,500.0,1
+7,Bottle2,,500.0,2

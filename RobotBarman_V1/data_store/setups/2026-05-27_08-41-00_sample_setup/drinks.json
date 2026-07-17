@@ -1,0 +1,64 @@
+{
+  "setup_timestamp": "2026-05-27_08-41-00_sample",
+  "drinks": [
+    {
+      "id": 1,
+      "name": "Vodka Lime",
+      "ingredients": [
+        {
+          "bottle_id": 1,
+          "bottle_name": "Vodka Bottle",
+          "shots": 2
+        },
+        {
+          "bottle_id": 2,
+          "bottle_name": "Lime Juice Bottle",
+          "shots": 1
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Cuba Libre",
+      "ingredients": [
+        {
+          "bottle_id": 4,
+          "bottle_name": "Rum Bottle",
+          "shots": 1
+        },
+        {
+          "bottle_id": 3,
+          "bottle_name": "Cola Bottle",
+          "shots": 2
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Gin & Tonic",
+      "ingredients": [
+        {
+          "bottle_id": 5,
+          "bottle_name": "Tonic Bottle",
+          "shots": 2
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Drink 1",
+      "ingredients": [
+        {
+          "bottle_id": 6,
+          "bottle_name": "Bottle1",
+          "shots": 1
+        },
+        {
+          "bottle_id": 7,
+          "bottle_name": "Bottle2",
+          "shots": 2
+        }
+      ]
+    }
+  ]
+}

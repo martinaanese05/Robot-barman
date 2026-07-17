@@ -1,0 +1,29 @@
+{
+  "setup_timestamp": "2026-07-15_16-05-59",
+  "bottles": [
+    {
+      "id": 1,
+      "name": "1",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 470.0,
+      "slot": 1
+    },
+    {
+      "id": 2,
+      "name": "2",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 440.0,
+      "slot": 2
+    },
+    {
+      "id": 3,
+      "name": "8",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 470.0,
+      "slot": 8
+    }
+  ]
+}

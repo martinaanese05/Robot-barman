@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robot Barman</title>
+<style>
+:root{
+  --violet:#7A2FF0; --violet-soft:#F1E9FE; --violet-deep:#5618B8;
+  --green:#33C13C; --green-soft:#E6F7E7; --green-deep:#1C8A26;
+  --paper:#FAFAFB; --surface:#FFFFFF;
+  --ink:#15171C; --muted:#727682; --faint:#A0A4AE;
+  --line:#ECECEF; --line2:#E2E2E6;
+  --danger:#E5484D; --danger-soft:#FDECEC;
+  --r:14px; --r-lg:20px;
+  --shadow:0 1px 2px rgba(20,23,28,.05), 0 10px 30px rgba(20,23,28,.04);
+  --shadow-lift:0 2px 4px rgba(20,23,28,.06), 0 18px 44px rgba(20,23,28,.08);
+  --font:-apple-system,"SF Pro Display","SF Pro Text","Inter",system-ui,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);color:var(--ink);background:var(--paper);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow:hidden}
+button{font-family:var(--font);cursor:pointer}
+.app{height:100%;display:flex;flex-direction:column;position:relative}
+
+/* top utility bar (lang + credit) */
+.util{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;
+  padding:9px 20px;z-index:45;pointer-events:none;background:var(--surface);border-top:1px solid var(--line);
+  height:46px}
+.util > *{pointer-events:auto}
+.credit{display:flex;align-items:center;gap:9px;color:var(--faint);font-size:12px;font-weight:500;letter-spacing:.01em}
+.credit .a{width:15px;height:15px;opacity:.8}
+.langtog{display:flex;background:var(--surface);border:1px solid var(--line2);border-radius:999px;padding:3px;box-shadow:var(--shadow)}
+.langtog button{border:none;background:none;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--muted);
+  padding:5px 12px;border-radius:999px;transition:.15s}
+.langtog button.on{background:var(--ink);color:#fff}
+
+/* view switching */
+.view{display:none;height:100%}
+.view.active{display:flex;flex-direction:column;height:100%;animation:rise .45s cubic-bezier(.2,.75,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ===== LAUNCHER ===== */
+#v-launch{align-items:center;justify-content:center;text-align:center;padding:40px 40px 70px}
+.launch-inner{max-width:920px;width:100%}
+.brandline{display:inline-flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;font-weight:600;
+  letter-spacing:.18em;text-transform:uppercase;margin-bottom:22px}
+.brandline .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
+h1.big{font-size:clamp(46px,8vw,86px);font-weight:700;letter-spacing:-2.5px;line-height:.95}
+.tag{color:var(--muted);font-size:clamp(16px,2vw,20px);margin-top:18px;font-weight:400}
+.entries{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:48px;text-align:left}
+.entry{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:30px 30px 26px;cursor:pointer;transition:.2s;box-shadow:var(--shadow);overflow:hidden}
+.entry:hover{transform:translateY(-4px);box-shadow:var(--shadow-lift)}
+.entry .ic{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.entry.op .ic{background:var(--violet-soft);color:var(--violet)}
+.entry.cu .ic{background:var(--green-soft);color:var(--green-deep)}
+.entry h3{font-size:23px;font-weight:600;letter-spacing:-.4px}
+.entry p{color:var(--muted);font-size:14px;margin-top:8px;line-height:1.5}
+.entry .arr{position:absolute;top:30px;right:30px;color:var(--faint);transition:.2s}
+.entry:hover .arr{transform:translate(3px,-3px)}
+.entry.op:hover .arr{color:var(--violet)} .entry.cu:hover .arr{color:var(--green-deep)}
+.popout{margin-top:26px;display:inline-flex;align-items:center;gap:8px;background:none;border:none;
+  color:var(--violet);font-size:14px;font-weight:600}
+.popout:hover{color:var(--violet-deep)}
+.screenhint{margin-top:6px;color:var(--faint);font-size:12.5px}
+
+/* ===== OPERATOR ===== */
+#v-op{flex-direction:row;background:var(--paper)}
+.sidebar{width:230px;flex:none;background:var(--surface);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:22px 16px 58px}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:6px 10px 22px}
+.sb-brand b{font-size:16px;font-weight:600;letter-spacing:-.3px}
+.sb-brand small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.navbtn{display:flex;align-items:center;gap:12px;width:100%;background:none;border:none;text-align:left;
+  padding:11px 12px;border-radius:11px;color:var(--muted);font-size:14.5px;font-weight:500;transition:.14s}
+.navbtn:hover{background:var(--paper);color:var(--ink)}
+.navbtn.on{background:var(--violet-soft);color:var(--violet-deep);font-weight:600}
+.navbtn .badge{margin-left:auto;background:var(--green);color:#fff;font-size:11px;font-weight:700;
+  min-width:20px;height:20px;border-radius:999px;display:none;align-items:center;justify-content:center;padding:0 6px}
+.navbtn .badge.show{display:flex}
+.sb-foot{margin-top:auto;padding:14px 10px 4px;border-top:1px solid var(--line)}
+.opmain{flex:1;display:flex;flex-direction:column;min-width:0}
+.opbar{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:20px 30px;border-bottom:1px solid var(--line);background:var(--surface)}
+.opbar h2{font-size:21px;font-weight:600;letter-spacing:-.4px}
+.statusrow{display:flex;align-items:center;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;
+  border:1px solid var(--line2);color:var(--muted);background:var(--surface)}
+.chip .d{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.chip.live{color:var(--green-deep);background:var(--green-soft);border-color:transparent}
+.chip.live .d{background:var(--green);animation:pulse 1.8s infinite}
+.chip.stop{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+.chip.stop .d{background:var(--danger)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(51,193,60,.5)}50%{box-shadow:0 0 0 5px rgba(51,193,60,0)}}
+.estop{display:inline-flex;align-items:center;gap:8px;background:var(--danger-soft);color:var(--danger);
+  border:1px solid #F6C9CB;border-radius:11px;padding:9px 15px;font-size:13.5px;font-weight:600}
+.estop:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.estop.armed{background:var(--danger);color:#fff;border-color:var(--danger)}
+.opscroll{flex:1;overflow-y:auto;padding:30px 30px 78px}
+.optab{display:none;animation:rise .35s ease} .optab.active{display:block}
+.opscroll::-webkit-scrollbar,.cuscroll::-webkit-scrollbar,.listbox::-webkit-scrollbar{width:10px}
+.opscroll::-webkit-scrollbar-thumb,.cuscroll::-webkit-scrollbar-thumb,.listbox::-webkit-scrollbar-thumb{background:#dadade;border-radius:20px}
+
+/* cards & layout */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;box-shadow:var(--shadow)}
+.card h3{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.label{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:var(--r);
+  font-size:14.5px;font-weight:600;padding:12px 18px;border:1px solid var(--line2);background:var(--surface);
+  color:var(--ink);transition:.15s;line-height:1}
+.btn:hover{border-color:var(--faint);background:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.full{width:100%}
+.btn-primary{background:var(--violet);border-color:var(--violet);color:#fff}
+.btn-primary:hover{background:var(--violet-deep);border-color:var(--violet-deep)}
+.btn-go{background:var(--green);border-color:var(--green);color:#fff}
+.btn-go:hover{background:var(--green-deep);border-color:var(--green-deep)}
+.btn-soft{background:var(--violet-soft);border-color:transparent;color:var(--violet-deep)}
+.btn-soft:hover{background:#E7DAFC}
+.btn-danger{background:var(--surface);border-color:#F0C7C9;color:var(--danger)}
+.btn-danger:hover{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.lg{padding:16px 22px;font-size:16px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+
+/* inputs */
+input[type=text],input[type=password],input[type=number],select{width:100%;font-family:var(--font);font-size:15px;color:var(--ink);
+  background:var(--surface);border:1px solid var(--line2);border-radius:11px;padding:12px 14px;outline:none;transition:.15s}
+input:focus,select:focus{border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-soft)}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%23727682' stroke-width='1.8'><path d='M3 5l4 4 4-4'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.field{margin-bottom:18px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:11px;overflow:hidden}
+.stepper button{width:38px;height:44px;background:var(--surface);border:none;color:var(--ink);font-size:20px}
+.stepper button:hover{background:var(--paper)}
+.stepper .val{min-width:46px;text-align:center;font-size:16px;font-weight:600}
+
+/* listbox */
+.listbox{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow-y:auto;max-height:340px;padding:6px}
+.grp{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--violet);padding:14px 12px 6px;text-transform:uppercase}
+.grp:first-child{padding-top:8px}
+.li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border-radius:10px;cursor:pointer;font-size:14px;transition:.12s}
+.li:hover{background:var(--paper)}
+.li.sel{background:var(--violet-soft)}
+.li .meta{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.li.rec .meta{color:var(--green-deep);border-color:transparent;background:var(--green-soft)}
+.li .dm{width:9px;height:9px;border-radius:50%;border:1.6px solid var(--faint);flex:none}
+.li.rec .dm{background:var(--green);border-color:var(--green)}
+.empty{padding:42px 20px;text-align:center;color:var(--faint);font-size:14px}
+
+/* steps rail */
+.rail{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap}
+.srail{display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:999px;border:1px solid var(--line2);
+  background:var(--surface);font-size:13.5px;font-weight:600;color:var(--muted)}
+.srail .n{width:20px;height:20px;border-radius:999px;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:11px}
+.srail.on{background:var(--ink);color:#fff;border-color:var(--ink)} .srail.on .n{border-color:#fff;color:#fff}
+
+/* orders */
+.ordercard{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:12px;background:var(--surface);transition:.2s}
+.ordercard.new{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.ordercard .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ordercard .nm{font-size:16px;font-weight:600}
+.ordercard .rc{color:var(--muted);font-size:13px}
+.ordercard .tm{color:var(--faint);font-size:12px}
+
+/* ===== CUSTOMER ===== */
+#v-cu{background:var(--paper);align-items:center}
+.cuscroll{flex:1;width:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:64px 24px 88px}
+.cu-inner{max-width:760px;width:100%}
+.cu-hello{font-size:14px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--green-deep)}
+.cu-inner h1{font-size:clamp(38px,6vw,64px);font-weight:700;letter-spacing:-1.5px;line-height:1;margin:14px 0 10px}
+.cu-inner .sub{color:var(--muted);font-size:18px;margin-bottom:38px}
+.modetabs{display:flex;gap:10px;margin-bottom:24px}
+.modetab{flex:1;border:1px solid var(--line2);background:var(--surface);border-radius:var(--r);padding:16px;
+  text-align:left;transition:.16s}
+.modetab:hover{border-color:var(--faint)}
+.modetab.on{border-color:var(--violet);background:var(--violet-soft)}
+.modetab b{display:block;font-size:16px;font-weight:600}
+.modetab span{font-size:13px;color:var(--muted)}
+.modetab.on span{color:var(--violet-deep)}
+.menu-list{display:grid;gap:10px}
+.drinkopt{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--surface);
+  border:1px solid var(--line2);border-radius:var(--r);padding:18px 20px;text-align:left;transition:.16s}
+.drinkopt:hover{border-color:var(--faint)}
+.drinkopt.on{border-color:var(--green);background:var(--green-soft)}
+.drinkopt b{font-size:18px;font-weight:600}
+.drinkopt .ing{font-size:13px;color:var(--muted);margin-top:3px}
+.drinkopt .tick{width:24px;height:24px;border-radius:999px;border:1.6px solid var(--line2);flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.drinkopt.on .tick{background:var(--green);border-color:var(--green)}
+.cuing{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-bottom:12px}
+.cuing .lab{font-size:13px;font-weight:600;color:var(--muted)}
+.orderbtn{margin-top:34px}
+
+/* preparation overlay (customer) */
+.prep{position:fixed;inset:0;z-index:60;background:var(--paper);display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;padding:30px;text-align:center}
+.prep.active{display:flex;animation:rise .5s ease}
+.glass{width:96px;height:130px;position:relative;margin-bottom:26px}
+.glass svg{position:absolute;inset:0;width:100%;height:100%}
+.prep h2{font-size:clamp(30px,5vw,46px);font-weight:700;letter-spacing:-1px}
+.prep .recipe{color:var(--muted);font-size:17px;margin-top:4px}
+.prep .step{margin-top:24px;color:var(--violet);font-size:15px;font-weight:600;letter-spacing:.04em;min-height:22px}
+.prep .bar{width:280px;max-width:80vw;height:6px;border-radius:999px;background:var(--line);margin-top:14px;overflow:hidden}
+.prep .bar i{display:block;height:100%;width:0;background:var(--green);border-radius:999px;transition:width .7s linear}
+
+/* toast */
+#toast{position:fixed;bottom:62px;left:50%;transform:translateX(-50%) translateY(20px);z-index:80;
+  background:var(--ink);color:#fff;border-radius:999px;padding:12px 22px;font-size:14px;font-weight:500;
+  opacity:0;transition:.3s;pointer-events:none;box-shadow:var(--shadow-lift)}
+
+/* modal */
+.overlay{position:fixed;inset:0;z-index:70;background:rgba(20,23,28,.4);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;padding:24px}
+.overlay.active{display:flex;animation:fade .25s} @keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{width:100%;max-width:420px;background:var(--surface);border-radius:var(--r-lg);padding:30px;box-shadow:var(--shadow-lift);animation:rise .3s}
+.modal h3{font-size:22px;font-weight:600;letter-spacing:-.4px;margin-bottom:6px}
+.modal p{color:var(--muted);font-size:14px;margin-bottom:20px;line-height:1.5}
+
+.backbtn{position:absolute;top:16px;left:20px;z-index:30;display:inline-flex;align-items:center;gap:7px;
+  background:var(--surface);border:1px solid var(--line2);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600;color:var(--ink);box-shadow:var(--shadow)}
+.backbtn:hover{border-color:var(--faint)}
+.gbadge{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:20px;text-transform:uppercase}
+.gbadge.close{background:#FBE3E4;color:#B23B3F}
+.gbadge.open{background:#DFF3E6;color:#2C7A4B}
+
+/* ===== SUPERVISOR ===== */
+#v-sup{flex-direction:column;background:var(--paper)}
+.supbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 26px;
+  border-bottom:1px solid var(--line);background:var(--surface)}
+.supbar h2{font-size:19px;font-weight:600;letter-spacing:-.3px}
+.supwrap{flex:1;display:flex;flex-direction:column;min-height:0;padding:22px 26px 78px;gap:18px}
+.supcmds{display:flex;gap:10px;flex-wrap:wrap}
+.term{flex:1;min-height:0;background:#0E1014;border:1px solid #20242B;border-radius:14px;overflow-y:auto;
+  padding:16px 18px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#D5DAE3}
+.term .ln{white-space:pre-wrap;word-break:break-word}
+.term .ln.exec{color:#8BE39B} .term .ln.err{color:#FF8A8E} .term .ln.warn{color:#F4C36B}
+.term .ln.evt{color:#9DB4FF}
+.term::-webkit-scrollbar{width:10px}.term::-webkit-scrollbar-thumb{background:#2A2F37;border-radius:20px}
+
+@media(max-width:780px){
+  .entries{grid-template-columns:1fr} .grid2{grid-template-columns:1fr} .grid3{grid-template-columns:1fr}
+  #v-op{flex-direction:column} .sidebar{width:100%;flex-direction:row;border-right:none;border-bottom:1px solid var(--line);padding:10px;overflow-x:auto}
+  .sb-brand,.sb-foot{display:none} .navbtn{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- utility bar -->
+  <div class="util">
+    <div class="credit">
+      <svg class="a" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 86 L52 14" stroke="currentColor" stroke-width="11" fill="none"/><path d="M52 14 L78 86" stroke="currentColor" stroke-width="16" fill="none"/></svg>
+      <span>Asperastra · <span data-i18n="madeby">Made by Martina Anese</span></span>
+    </div>
+    <div class="langtog">
+      <button id="lang-en" class="on" onclick="setLang('en')">EN</button>
+      <button id="lang-it" onclick="setLang('it')">IT</button>
+    </div>
+  </div>
+
+  <!-- ===== LAUNCHER ===== -->
+  <section class="view active" id="v-launch">
+    <div class="launch-inner">
+      <div class="brandline"><span class="dot"></span>Robot Barman</div>
+      <h1 class="big">Robot Barman</h1>
+      <p class="tag" data-i18n="launch.tag">Pick a station. The console is yours; the display is for your guests.</p>
+      <div class="entries">
+        <button class="entry op" onclick="go('op')">
+          <div class="ic">${icCpu}</div>
+          <h3 data-i18n="launch.opTitle">Operator Console</h3>
+          <p data-i18n="launch.opDesc">Set up the arm, manage bottles and drinks, watch live status and incoming orders.</p>
+          <span class="arr">${icArrow}</span>
+        </button>
+        <button class="entry cu" onclick="popoutCustomer()">
+          <div class="ic">${icGlass}</div>
+          <h3 data-i18n="launch.cuTitle">Customer Display</h3>
+          <p data-i18n="launch.cuDesc">A clean ordering screen for guests — choose a preset or build your own drink.</p>
+          <span class="arr">${icArrow}</span>
+        </button>
+      </div>
+      <button class="popout" onclick="popoutCustomer()">${icPopout}<span data-i18n="launch.popout">Open customer display on a second screen</span></button>
+      <div class="screenhint" data-i18n="launch.hint">Tip: run the console on your laptop and the display on an external monitor.</div>
+    </div>
+  </section>
+
+  <!-- ===== OPERATOR ===== -->
+  <section class="view" id="v-op">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <span style="color:var(--violet)">${icCpu}</span>
+        <div><b>Operator</b><small data-i18n="op.console">Console</small></div>
+      </div>
+      <button class="navbtn on" data-tab="control" onclick="opTab('control')">${icControl}<span data-i18n="op.tab.control">Control</span></button>
+      <button class="navbtn" data-tab="bottles" onclick="opTab('bottles')">${icBottle}<span data-i18n="op.tab.bottles">Bottles</span></button>
+      <button class="navbtn" data-tab="drinks" onclick="opTab('drinks')">${icList}<span data-i18n="op.tab.drinks">Drinks</span></button>
+      <button class="navbtn" data-tab="orders" onclick="opTab('orders')">${icBell}<span data-i18n="op.tab.orders">Orders</span><span class="badge" id="orderBadge">0</span></button>
+      <div class="sb-foot">
+        <button class="navbtn" onclick="go('launch')">${icBack}<span data-i18n="op.exit">Back to launcher</span></button>
+      </div>
+    </aside>
+
+    <div class="opmain">
+      <div class="opbar">
+        <h2 id="op-title">Control</h2>
+        <div class="statusrow">
+          <span class="chip live" id="connChip"><span class="d"></span><span data-i18n="op.connected">Connected</span></span>
+          <button class="estop" id="estopBtn" onclick="toggleStop()">${icPower}<span id="estopTxt" data-i18n="op.estop">E-stop</span></button>
+        </div>
+      </div>
+      <div class="opscroll">
+
+        <!-- CONTROL TAB -->
+        <div class="optab active" id="tab-control">
+          <div class="rail" id="ctrlRail"></div>
+          <div class="grid2">
+            <div class="card">
+              <h3 data-i18n="op.dragmode">Drag mode · real robot</h3>
+              <div class="btnrow" style="flex-direction:column">
+                <button class="btn full" onclick="enterDrag()">${icHand}<span data-i18n="op.enterDrag">Enter drag mode</span></button>
+                <button class="btn btn-go full" onclick="recordPoint()">${icPin}<span data-i18n="op.recPose">Record point at current pose</span></button>
+                <button class="btn full" onclick="exitDrag()"><span data-i18n="op.exitDrag">Exit drag mode</span></button>
+              </div>
+              <h3 style="margin-top:26px" data-i18n="op.gripper">Gripper</h3>
+              <div class="btnrow">
+                <button class="btn" onclick="gripInit()"><span data-i18n="op.gripInit">Initialise</span></button>
+                <button class="btn" id="gripBtn" onclick="toggleGrip()"><span data-i18n="op.gripOpen">Open / close</span></button>
+              </div>
+            </div>
+            <div class="card">
+              <h3><span data-i18n="op.points">Taught points</span> · <span id="ptCount" style="color:var(--green-deep)"></span></h3>
+              <div class="listbox" id="ptList"></div>
+              <div class="btnrow" style="margin-top:14px">
+                <button class="btn btn-primary" style="flex:1" onclick="recordPoint()"><span data-i18n="op.record">Record selected</span></button>
+                <button class="btn" style="flex:1" onclick="resetPoint()"><span data-i18n="op.reset">Reset selected</span></button>
+              </div>
+              <div class="btnrow" style="margin-top:10px">
+                <button class="btn" style="flex:1" onclick="testPoints()"><span data-i18n="op.test">Test points</span></button>
+                <button class="btn btn-danger" style="flex:1" onclick="resetAllPoints()"><span data-i18n="op.resetAll">Reset all</span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MOVEMENT TIMING -->
+          <div class="card" style="margin-top:18px">
+            <h3 data-i18n="op.timing">Movement timing</h3>
+            <p style="margin:4px 0 14px;font-size:12px;color:var(--muted)" data-i18n="op.timingHint">Adjust the delays around each point-to-point move. Changes apply to the next drink.</p>
+            <div class="grid3">
+              <div class="field">
+                <label class="label" data-i18n="op.tmPause">Pause between movements (s)</label>
+                <input type="number" id="tm-pause" min="0" max="60" step="0.1">
+              </div>
+              <div class="field">
+                <label class="label" data-i18n="op.tmWait">Move wait time (s)</label>
+                <input type="number" id="tm-wait" min="0" max="60" step="0.1">
+              </div>
+              <div class="field">
+                <label class="label" data-i18n="op.tmDisp">Pour / dispense pause (s)</label>
+                <input type="number" id="tm-disp" min="0" max="60" step="0.1">
+              </div>
+            </div>
+            <button class="btn btn-primary full lg" style="margin-top:6px" onclick="saveTimings()">${icSave}<span data-i18n="op.saveTiming">Save timing</span></button>
+          </div>
+        </div>
+
+        <!-- BOTTLES TAB -->
+        <div class="optab" id="tab-bottles">
+          <div class="grid2">
+            <div class="card">
+              <h3 data-i18n="op.addBottle">Add a bottle</h3>
+              <div class="field"><label class="label" data-i18n="op.bName">Name</label><input type="text" id="b-name" data-ph="ph.bName"></div>
+              <div class="field"><label class="label" data-i18n="op.bSlot">Station number (1–8)</label><select id="b-slot"></select></div>
+              <div class="field"><label class="label" data-i18n="op.bVol">Volume (ml)</label>
+                <div class="stepper"><button onclick="stepVol(-50)">−</button><span class="val" id="b-vol">500</span><button onclick="stepVol(50)">+</button></div></div>
+              <button class="btn btn-primary full lg" onclick="addBottle()">${icPlus}<span data-i18n="op.add">Add</span></button>
+            </div>
+            <div class="card">
+              <h3 data-i18n="op.rack">Bottle rack</h3>
+              <div class="listbox" id="bottleList" style="min-height:250px"></div>
+              <button class="btn btn-danger full" style="margin-top:14px" onclick="removeBottle()"><span data-i18n="op.removeBottle">Remove selected</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DRINKS TAB -->
+        <div class="optab" id="tab-drinks">
+          <div class="grid2">
+            <div class="card">
+              <h3 data-i18n="op.addDrink">Compose a drink</h3>
+              <div class="field"><label class="label" data-i18n="op.dName">Name</label><input type="text" id="d-name" data-ph="ph.dName"></div>
+              <label class="label" data-i18n="op.ingredients">Ingredients (max 3)</label>
+              <div id="ingRows"></div>
+              <button class="btn btn-primary full lg" style="margin-top:8px" onclick="addDrink()">${icPlus}<span data-i18n="op.add">Add</span></button>
+            </div>
+            <div class="card">
+              <h3 data-i18n="op.menu">Menu</h3>
+              <div class="listbox" id="drinkList" style="min-height:250px"></div>
+              <button class="btn btn-danger full" style="margin-top:14px" onclick="removeDrink()"><span data-i18n="op.removeDrink">Remove selected</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ORDERS TAB -->
+        <div class="optab" id="tab-orders">
+          <div class="card">
+            <h3 data-i18n="op.incoming">Incoming orders</h3>
+            <div id="orderList"><div class="empty" data-i18n="op.noOrders">No orders yet. They appear here the moment a guest taps order on the display.</div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CUSTOMER ===== -->
+  <section class="view" id="v-cu">
+    <button class="backbtn" onclick="go('launch')">${icBack}<span data-i18n="cu.exit">Exit</span></button>
+    <div class="cuscroll">
+      <div class="cu-inner">
+        <div class="cu-hello" data-i18n="cu.hello">Welcome</div>
+        <h1 data-i18n="cu.title">What can I pour you?</h1>
+        <p class="sub" data-i18n="cu.sub">Choose something from the menu, or design your own.</p>
+        <div class="modetabs">
+          <button class="modetab on" id="mt-preset" onclick="setMode('preset')"><b data-i18n="cu.preset">From the menu</b><span data-i18n="cu.presetSub">Our signature drinks</span></button>
+          <button class="modetab" id="mt-custom" onclick="setMode('custom')"><b data-i18n="cu.custom">Build your own</b><span data-i18n="cu.customSub">Up to three ingredients</span></button>
+        </div>
+        <div id="presetPane"><div class="menu-list" id="menuList"></div></div>
+        <div id="customPane" style="display:none"></div>
+        <button class="btn btn-go full lg orderbtn" style="font-size:18px;padding:18px" onclick="placeOrder()">${icGlass}<span data-i18n="cu.order">Order</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SUPERVISOR ===== -->
+  <section class="view" id="v-sup">
+    <div class="supbar">
+      <h2 data-i18n="sup.title">Supervisor</h2>
+      <div class="statusrow">
+        <span class="chip live" id="supConn"><span class="d"></span><span data-i18n="op.connected">Connected</span></span>
+        <button class="backbtn" style="position:static" onclick="go('launch')">${icBack}<span data-i18n="cu.exit">Exit</span></button>
+      </div>
+    </div>
+    <div class="supwrap">
+      <div class="supcmds">
+        <button class="btn btn-danger" onclick="supCmd('estop_toggle')">${icPower}<span data-i18n="sup.reset">Reset E-stop / clear errors</span></button>
+        <button class="btn" onclick="supCmd('drag_enter')">${icHand}<span data-i18n="op.enterDrag">Enter drag mode</span></button>
+        <button class="btn" onclick="supCmd('drag_exit')"><span data-i18n="op.exitDrag">Exit drag mode</span></button>
+        <button class="btn" onclick="supCmd('gripper_init')"><span data-i18n="op.gripInit">Initialise gripper</span></button>
+        <button class="btn" onclick="supCmd('gripper_toggle')"><span data-i18n="op.gripOpen">Gripper open / close</span></button>
+        <button class="btn btn-primary" onclick="supCmd('home')">${icPin}<span data-i18n="sup.home">Move all joints to 0</span></button>
+        <button class="btn" onclick="clearTerm()"><span data-i18n="sup.clear">Clear terminal</span></button>
+      </div>
+      <div class="term" id="term"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- preparation overlay -->
+<div class="prep" id="prep">
+  <div class="glass">
+    <svg viewBox="0 0 96 130" aria-hidden="true">
+      <defs><clipPath id="gclip"><path d="M14 6 H82 L72 110 Q70 124 56 124 H40 Q26 124 24 110 Z"/></clipPath></defs>
+      <rect id="fill" x="0" y="130" width="96" height="0" fill="#33C13C" clip-path="url(#gclip)"/>
+      <path d="M14 6 H82 L72 110 Q70 124 56 124 H40 Q26 124 24 110 Z" fill="none" stroke="#15171C" stroke-width="3"/>
+    </svg>
+  </div>
+  <h2 id="prep-title">Preparing</h2>
+  <div class="recipe" id="prep-recipe"></div>
+  <div class="step" id="prep-step"></div>
+  <div class="bar"><i id="prep-bar"></i></div>
+  <button class="btn btn-primary lg" id="prep-done" style="display:none;margin-top:28px" onclick="closePrep()"><span data-i18n="cu.again">Order another</span></button>
+</div>
+
+<!-- toast -->
+<div id="toast"></div>
+
+<!-- load setup modal -->
+<div class="overlay" id="ov-load">
+  <div class="modal" style="max-width:540px">
+    <h3 data-i18n="load.title">Load a saved setup</h3>
+    <p data-i18n="load.body">Each setup is stored in its own folder. Pick one to import it.</p>
+    <div class="listbox" id="setupList" style="max-height:320px;min-height:120px"></div>
+    <div class="btnrow" style="margin-top:22px;justify-content:flex-end">
+      <button class="btn" onclick="closeLoad()"><span data-i18n="load.cancel">Cancel</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- password modal -->
+<div class="overlay" id="ov-pw">
+  <div class="modal">
+    <h3 data-i18n="pw.title">Operator password</h3>
+    <p data-i18n="pw.body">Setup changes how the robot moves. Enter the operator password to continue.</p>
+    <input type="password" id="pw-input" data-ph="ph.pw" onkeydown="if(event.key==='Enter')submitPw()">
+    <div class="btnrow" style="margin-top:22px;justify-content:flex-end">
+      <button class="btn" onclick="closePw()"><span data-i18n="pw.cancel">Cancel</span></button>
+      <button class="btn btn-primary" onclick="submitPw()"><span data-i18n="pw.unlock">Unlock</span></button>
+    </div>
+    <p style="margin:16px 0 0;font-size:12px;color:var(--faint)" data-i18n="pw.demo">Demo · any password works in this prototype</p>
+  </div>
+</div>
+
+<script>
+/* ---------- icons (injected) ---------- */
+const icArrow='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 17L17 7M17 7H9M17 7V15"/></svg>';
+function injectIcons(){
+  const map={icCpu,icGlass,icArrow,icPopout,icControl,icBottle,icList,icBell,icBack,icPower,icHand,icPin,icPlus};
+  document.querySelectorAll('*').forEach(()=>{});
+}
+const icCpu='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>';
+const icGlass='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 3h14l-2 9a5 5 0 0 1-10 0L5 3zM12 17v4M8 21h8"/></svg>';
+const icPopout='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 3h6v6M21 3l-9 9M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>';
+const icControl='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 8a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9 4.6h.1A1.6 1.6 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1A1.6 1.6 0 0 0 15 4.6a1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>';
+const icBottle='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2h4v4l1 2v13a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V8l1-2V2zM9 12h6"/></svg>';
+const icList='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>';
+const icBell='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+const icBack='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+const icPower='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>';
+const icHand='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>';
+const icPin='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+const icPlus='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>';
+const icSave='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+
+/* ---------- i18n ---------- */
+const STR={
+ en:{
+  madeby:"Made by Martina Anese",
+  "launch.tag":"Pick a station. The console is yours; the display is for your guests.",
+  "launch.opTitle":"Operator Console","launch.opDesc":"Set up the arm, manage bottles and drinks, watch live status and incoming orders.",
+  "launch.cuTitle":"Customer Display","launch.cuDesc":"A clean ordering screen for guests — choose a preset or build your own drink.",
+  "launch.popout":"Open customer display on a second screen","launch.hint":"Tip: run the console on your laptop and the display on an external monitor.",
+  "op.console":"Console","op.tab.control":"Control","op.tab.bottles":"Bottles","op.tab.drinks":"Drinks","op.tab.orders":"Orders","op.exit":"Back to launcher",
+  "op.connected":"Connected","op.estop":"E-stop",
+  "op.dragmode":"Drag mode · real robot","op.enterDrag":"Enter drag mode","op.recPose":"Record point at current pose","op.exitDrag":"Exit drag mode",
+  "op.gripper":"Gripper","op.gripInit":"Initialise","op.gripOpen":"Open / close",
+  "op.points":"Taught points","op.record":"Record selected","op.reset":"Reset selected","op.test":"Test points","op.resetAll":"Reset all",
+  "op.addBottle":"Add a bottle","op.bName":"Name","op.bType":"Content type","op.bVol":"Volume (ml)","op.add":"Add","op.rack":"Bottle rack","op.removeBottle":"Remove selected",
+  "op.addDrink":"Compose a drink","op.dName":"Name","op.ingredients":"Ingredients (max 3)","op.menu":"Menu","op.removeDrink":"Remove selected",
+  "op.incoming":"Incoming orders","op.noOrders":"No orders yet. They appear here the moment a guest taps order on the display.",
+  "cu.exit":"Exit","cu.hello":"Welcome","cu.title":"What can I pour you?","cu.sub":"Choose something from the menu, or design your own.",
+  "cu.preset":"From the menu","cu.presetSub":"Our signature drinks","cu.custom":"Build your own","cu.customSub":"Up to three ingredients",
+  "cu.order":"Order","cu.again":"Order another",
+  "pw.title":"Operator password","pw.body":"Setup changes how the robot moves. Enter the operator password to continue.","pw.cancel":"Cancel","pw.unlock":"Unlock","pw.demo":"Demo · any password works in this prototype",
+  "ph.bName":"e.g. London Dry Gin","ph.bType":"e.g. Spirit","ph.dName":"e.g. Aspera Spritz","ph.pw":"••••••••",
+  ing:"Ingredient",none:"None",shots:"shots",recDone:"recorded",gripClosed:"Gripper closed",gripOpen:"Gripper open",stopActive:"STOPPED",estopReset:"Reset",
+  prep:"Preparing your drink",ready:"Your drink is ready",salute:"Salute!",custom:"Your drink",
+  "msg.drag":"Drag mode active — move the arm by hand","msg.captured":"Point captured at current pose","msg.exitDrag":"Drag mode off — arm locked",
+  "msg.gripInit":"Gripper initialised","msg.testpts":"Running through recorded points…","msg.allreset":"All points cleared",
+  "msg.needPoint":"Select a point first","msg.needBottle":"Select a bottle first","msg.needDrink":"Select a drink first",
+  "msg.needName":"A name is required","msg.needIng":"Pick at least one ingredient","msg.stopped":"Emergency stop engaged","msg.resumed":"Robot resumed",
+  "msg.orderIn":"New order received","msg.noDrink":"Choose a drink first","msg.popblock":"Popup blocked — showing it here instead. On the real setup this opens on your second screen.",
+  steps:["Moving to home","Picking up the glass","Moving to the bottles","Pouring","Placing your drink","Served"]
+ },
+ it:{
+  madeby:"Creato da Martina Anese",
+  "launch.tag":"Scegli una postazione. La console è tua; il display è per i tuoi ospiti.",
+  "launch.opTitle":"Console Operatore","launch.opDesc":"Configura il braccio, gestisci bottiglie e drink, controlla stato e ordini in arrivo.",
+  "launch.cuTitle":"Display Cliente","launch.cuDesc":"Una schermata d'ordine pulita per gli ospiti — scegli un preset o crea il tuo drink.",
+  "launch.popout":"Apri il display cliente su un secondo schermo","launch.hint":"Consiglio: console sul portatile, display su un monitor esterno.",
+  "op.console":"Console","op.tab.control":"Controllo","op.tab.bottles":"Bottiglie","op.tab.drinks":"Drink","op.tab.orders":"Ordini","op.exit":"Torna al menu",
+  "op.connected":"Connesso","op.estop":"Stop",
+  "op.dragmode":"Drag mode · robot reale","op.enterDrag":"Entra in drag mode","op.recPose":"Registra punto alla posa attuale","op.exitDrag":"Esci da drag mode",
+  "op.gripper":"Pinza","op.gripInit":"Inizializza","op.gripOpen":"Apri / chiudi",
+  "op.points":"Punti insegnati","op.record":"Registra selezionato","op.reset":"Reset selezionato","op.test":"Testa punti","op.resetAll":"Reset tutti",
+  "op.addBottle":"Aggiungi bottiglia","op.bName":"Nome","op.bType":"Tipo contenuto","op.bVol":"Volume (ml)","op.add":"Aggiungi","op.rack":"Rack bottiglie","op.removeBottle":"Rimuovi selezionata",
+  "op.addDrink":"Componi un drink","op.dName":"Nome","op.ingredients":"Ingredienti (max 3)","op.menu":"Menù","op.removeDrink":"Rimuovi selezionato",
+  "op.incoming":"Ordini in arrivo","op.noOrders":"Ancora nessun ordine. Compaiono qui appena un ospite tocca ordina sul display.",
+  "cu.exit":"Esci","cu.hello":"Benvenuto","cu.title":"Cosa ti verso?","cu.sub":"Scegli dal menù, oppure crea il tuo.",
+  "cu.preset":"Dal menù","cu.presetSub":"I nostri drink","cu.custom":"Crea il tuo","cu.customSub":"Fino a tre ingredienti",
+  "cu.order":"Ordina","cu.again":"Ordina un altro",
+  "pw.title":"Password operatore","pw.body":"Il setup cambia il modo in cui il robot si muove. Inserisci la password per continuare.","pw.cancel":"Annulla","pw.unlock":"Sblocca","pw.demo":"Demo · qualsiasi password funziona in questo prototipo",
+  "ph.bName":"es. Gin London Dry","ph.bType":"es. Distillato","ph.dName":"es. Aspera Spritz","ph.pw":"••••••••",
+  ing:"Ingrediente",none:"Nessuno",shots:"shot",recDone:"registrato",gripClosed:"Pinza chiusa",gripOpen:"Pinza aperta",stopActive:"FERMATO",estopReset:"Riprendi",
+  prep:"Preparo il tuo drink",ready:"Il tuo drink è pronto",salute:"Salute!",custom:"Il tuo drink",
+  "msg.drag":"Drag mode attivo — muovi il braccio a mano","msg.captured":"Punto catturato alla posa attuale","msg.exitDrag":"Drag mode off — braccio bloccato",
+  "msg.gripInit":"Pinza inizializzata","msg.testpts":"Esecuzione dei punti registrati…","msg.allreset":"Tutti i punti azzerati",
+  "msg.needPoint":"Seleziona prima un punto","msg.needBottle":"Seleziona prima una bottiglia","msg.needDrink":"Seleziona prima un drink",
+  "msg.needName":"Il nome è obbligatorio","msg.needIng":"Scegli almeno un ingrediente","msg.stopped":"Arresto di emergenza attivo","msg.resumed":"Robot ripristinato",
+  "msg.orderIn":"Nuovo ordine ricevuto","msg.noDrink":"Scegli prima un drink","msg.popblock":"Popup bloccato — lo mostro qui. Sul setup reale si apre sul secondo schermo.",
+  steps:["Vado in home","Prendo il bicchiere","Vado alle bottiglie","Verso","Appoggio il drink","Servito"]
+ }
+};
+let LANG='en';
+function t(k){return (STR[LANG][k]!==undefined?STR[LANG][k]:STR.en[k]);}
+function setLang(l){
+  LANG=l;
+  document.getElementById('lang-en').classList.toggle('on',l==='en');
+  document.getElementById('lang-it').classList.toggle('on',l==='it');
+  translatePage();
+  // re-render dynamic bits
+  renderPoints();renderBottleForm();renderBottles();renderIngRows();renderDrinks();renderMenu();renderCustom();renderOrders();
+  updateStatusText();
+  document.documentElement.lang=l;
+}
+function translatePage(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(STR[LANG][k]!==undefined)el.textContent=STR[LANG][k];});
+  document.querySelectorAll('[data-ph]').forEach(el=>{const k=el.getAttribute('data-ph');if(STR[LANG][k]!==undefined)el.placeholder=STR[LANG][k];});
+}
+
+/* ---------- extra i18n (web build) ---------- */
+Object.assign(STR.en,{
+  "op.save":"Save setup","op.load":"Load setup","op.new":"New setup","op.connecting":"Connecting…","op.offline":"Robot offline","op.norobot":"No robot",
+  "load.title":"Load a saved setup","load.body":"Each setup is stored in its own folder. Pick one to import it.","load.cancel":"Cancel","load.empty":"No saved setups yet — configure one and press Save setup.",
+  "msg.saved":"Setup saved","msg.loaded":"Setup loaded","msg.newsetup":"New empty setup started","msg.noSetups":"No saved setups found",
+  "op.bSlot":"Station number (1–8)","op.gripInit":"Initialise gripper","op.gripOpen":"Gripper open / close",
+  "sup.title":"Supervisor","sup.reset":"Reset E-stop / clear errors","sup.home":"Move all joints to 0","sup.clear":"Clear terminal","sup.intro":"Live robot output. Use the buttons above to control the arm.",
+  "msg.errorsCleared":"Errors cleared — robot re-enabled","msg.homing":"Moving all joints to 0…","msg.slotTaken":"That station number is already used","msg.renamed":"Setup renamed",
+  "load.rename":"Rename","load.renamePrompt":"Name for this setup:",
+  "launch.supTitle":"Supervisor station","launch.supDesc":"Opens the guest display and a supervisor terminal on a second screen.",
+  "msg.robotOffline":"Robot is offline — connect the arm first",
+  "msg.estopBlocked":"Release the E-stop first","msg.busy":"The robot is busy — please wait",
+  "msg.maxBottles":"Maximum number of bottles reached","msg.noPoints":"No points recorded yet",
+  "msg.dupBottle":"Could not add (duplicate name or invalid values)","msg.dupDrink":"Could not add this drink",
+  "msg.readFail":"Could not read the robot pose","msg.gripFail":"Gripper command failed","msg.dragFail":"Drag-mode command failed",
+  "prep.sim":"Demo preview — no robot connected",
+  "op.timing":"Movement timing","op.timingHint":"Adjust the delays around each point-to-point move. Changes apply to the next drink.",
+  "op.tmPause":"Pause between movements (s)","op.tmWait":"Move wait time (s)","op.tmDisp":"Pour / dispense pause (s)",
+  "op.saveTiming":"Save timing","msg.timingsSaved":"Movement timing saved","msg.badTiming":"Enter a valid number"
+});
+Object.assign(STR.it,{
+  "op.save":"Salva setup","op.load":"Carica setup","op.new":"Nuovo setup","op.connecting":"Connessione…","op.offline":"Robot offline","op.norobot":"Nessun robot",
+  "load.title":"Carica un setup salvato","load.body":"Ogni setup è salvato in una cartella dedicata. Scegline uno da importare.","load.cancel":"Annulla","load.empty":"Ancora nessun setup salvato — configurane uno e premi Salva setup.",
+  "msg.saved":"Setup salvato","msg.loaded":"Setup caricato","msg.newsetup":"Nuovo setup vuoto avviato","msg.noSetups":"Nessun setup salvato",
+  "op.bSlot":"Numero stazione (1–8)","op.gripInit":"Inizializza pinza","op.gripOpen":"Pinza apri / chiudi",
+  "sup.title":"Supervisore","sup.reset":"Reset E-stop / azzera errori","sup.home":"Porta tutti i giunti a 0","sup.clear":"Pulisci terminale","sup.intro":"Output del robot in tempo reale. Usa i pulsanti sopra per controllare il braccio.",
+  "msg.errorsCleared":"Errori azzerati — robot riabilitato","msg.homing":"Porto i giunti a 0…","msg.slotTaken":"Quel numero di stazione è già usato","msg.renamed":"Setup rinominato",
+  "load.rename":"Rinomina","load.renamePrompt":"Nome per questo setup:",
+  "launch.supTitle":"Postazione supervisore","launch.supDesc":"Apre il display ospiti e un terminale supervisore sul secondo schermo.",
+  "msg.robotOffline":"Il robot è offline — collega prima il braccio",
+  "msg.estopBlocked":"Rilascia prima lo stop di emergenza","msg.busy":"Il robot è occupato — attendi",
+  "msg.maxBottles":"Numero massimo di bottiglie raggiunto","msg.noPoints":"Nessun punto registrato",
+  "msg.dupBottle":"Impossibile aggiungere (nome duplicato o valori non validi)","msg.dupDrink":"Impossibile aggiungere questo drink",
+  "msg.readFail":"Impossibile leggere la posa del robot","msg.gripFail":"Comando pinza fallito","msg.dragFail":"Comando drag-mode fallito",
+  "prep.sim":"Anteprima demo — nessun robot collegato",
+  "op.timing":"Tempi di movimento","op.timingHint":"Regola le pause tra un punto e l'altro. Le modifiche valgono dal prossimo drink.",
+  "op.tmPause":"Pausa tra i movimenti (s)","op.tmWait":"Tempo di attesa movimento (s)","op.tmDisp":"Pausa di versamento (s)",
+  "op.saveTiming":"Salva tempi","msg.timingsSaved":"Tempi di movimento salvati","msg.badTiming":"Inserisci un numero valido"
+});
+
+/* ---------- point name / group localisation ---------- */
+const GT={
+  'Home position':{en:'Home position',it:'Posizione home'},
+  'Start position':{en:'Start position',it:'Posizione iniziale'},
+  'Pick up glass':{en:'Pick up glass',it:'Prendi il bicchiere'},
+  'Bottle stations':{en:'Bottle stations',it:'Stazioni bottiglie'},
+  'Fill the glass':{en:'Fill the glass',it:'Riempi il bicchiere'},
+  'Mix the drink':{en:'Mix the drink',it:'Mescola il drink'},
+  'Serve & return home':{en:'Serve & return home',it:'Servi e torna a casa'},
+  'Other':{en:'Other',it:'Altro'}
+};
+const PT={
+  'Home Position':{en:'Home position',it:'Posizione home'},
+  'Start - Point 1':{en:'Start — point 1',it:'Inizio — punto 1'},
+  'Start - Point 2':{en:'Start — point 2',it:'Inizio — punto 2'},
+  'Glass - Approach':{en:'Glass — approach',it:'Bicchiere — avvicinamento'},
+  'Glass - Grasp (gripper closes)':{en:'Glass — grasp  · gripper CLOSES',it:'Bicchiere — presa  · pinza CHIUDE'},
+  'Glass - Lift':{en:'Glass — lift',it:'Bicchiere — sollevamento'},
+  'Glass - Move to Table':{en:'Glass — to table',it:'Bicchiere — al tavolo'},
+  'Glass - Place Down':{en:'Glass — place down',it:'Bicchiere — appoggia'},
+  'Serve - Grasp Glass':{en:'Serve — grasp glass',it:'Servi — prendi bicchiere'},
+  'Serve - Move to Customer':{en:'Serve — to customer',it:'Servi — al cliente'},
+  'Serve - Place Glass (gripper opens)':{en:'Serve — place glass  · gripper OPENS',it:'Servi — appoggia bicchiere  · pinza APRE'},
+  'Return - Home Position':{en:'Return — home',it:'Ritorno — home'}
+};
+function ptLabel(n){
+  if(PT[n]&&PT[n][LANG])return PT[n][LANG];
+  const m=/^Bottle (\d+) - (Approach|Pour)$/.exec(n);
+  if(m){
+    const num=m[1];
+    if(LANG==='it')return `Bottiglia ${num} — ${m[2]==='Approach'?'avvicinamento':'versa'}`;
+    return `Bottle ${num} — ${m[2].toLowerCase()}`;
+  }
+  return n;
+}
+function grpLabel(g){return (GT[g]&&GT[g][LANG])||g;}
+
+/* ---------- state mirror (filled from the backend) ---------- */
+let S={robot:{status:'no-robot',connected:false,available:false},gripper_open:false,estop:false,
+       drag_mode:false,points:[],bottles:[],drinks:[],orders:[],
+       limits:{max_bottles:8,max_ingredients:3,max_shots:2,shot_ml:30},
+       timings:{move_wait:2.0,move_pause:0.3,dispense_pause:0.5}};
+let selPoint=null;            // point name
+let selBottleId=null, selDrinkId=null;
+let volume=500;
+let cuMode='preset', cuPreset=0;
+let newOrders=0, prepActive=false, lastOrderCount=0;
+
+/* ---------- backend bridge ---------- */
+async function api(action, body){
+  try{
+    const r=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body||{})});
+    const data=await r.json();
+    if(data.state) S=data.state;
+    return data;
+  }catch(e){ toast('Connection error'); return {ok:false,msg:'net'}; }
+}
+async function refresh(){
+  try{ const r=await fetch('/api/state'); S=await r.json(); renderAll(); }
+  catch(e){ /* server not ready yet */ }
+}
+function msgText(code, data){
+  const m={
+    recorded:t('msg.captured'), reset:'', 'reset-all':t('msg.allreset'),
+    'drag-on':t('msg.drag'), 'drag-off':t('msg.exitDrag'), 'drag-fail':t('msg.dragFail'),
+    'grip-init':t('msg.gripInit'), 'grip-ok':'', 'grip-fail':t('msg.gripFail'),
+    'bottle-added':'', 'bottle-removed':'', 'drink-added':'', 'drink-removed':'',
+    'need-name':t('msg.needName'), 'need-ing':t('msg.needIng'), 'need-point':t('msg.needPoint'),
+    'need-bottle':t('msg.needBottle'), 'need-drink':t('msg.needDrink'),
+    'robot-offline':t('msg.robotOffline'), estop:t('msg.estopBlocked'), busy:t('msg.busy'),
+    'max-bottles':t('msg.maxBottles'), 'bottle-fail':t('msg.dupBottle'), 'drink-fail':t('msg.dupDrink'),
+    'read-fail':t('msg.readFail'), 'no-points':t('msg.noPoints'),
+    saved:t('msg.saved'), stopped:t('msg.stopped'), resumed:t('msg.resumed'),
+    loaded:t('msg.loaded'), newsetup:t('msg.newsetup'), 'no-setup':t('msg.noSetups'),
+    'errors-cleared':t('msg.errorsCleared'), homing:t('msg.homing'), 'slot-taken':t('msg.slotTaken'), renamed:t('msg.renamed'),
+    'test-started':t('msg.testpts'), 'no-drink':t('msg.noDrink'),
+    'timings-saved':t('msg.timingsSaved'), 'bad-timing':t('msg.badTiming'),
+    'cant-make':(data&&data.reason)?data.reason:t('msg.needIng')
+  };
+  return (code in m)?m[code]:'';
+}
+function flash(res){ if(!res) return; const txt=msgText(res.msg,res); if(txt) toast(txt); }
+
+/* ---------- navigation ---------- */
+function go(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('v-'+id).classList.add('active');
+  if(id==='op'){opTab('control');}
+  if(id==='cu'){renderMenu();renderCustom();setMode(cuMode);}
+  if(id==='sup'){startSupervisor();}
+}
+function opTab(name){
+  document.querySelectorAll('.optab').forEach(x=>x.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.navbtn[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+  const titleKey={control:'op.tab.control',bottles:'op.tab.bottles',drinks:'op.tab.drinks',orders:'op.tab.orders'}[name];
+  document.getElementById('op-title').textContent=t(titleKey);
+  if(name==='control'){renderCtrlRail();renderPoints();renderTimings();}
+  if(name==='bottles'){renderBottleForm();renderBottles();}
+  if(name==='drinks'){renderIngRows();renderDrinks();}
+  if(name==='orders'){newOrders=0;updateBadge();renderOrders();}
+}
+function opTabActive(name){
+  return document.getElementById('v-op').classList.contains('active')&&
+         document.getElementById('tab-'+name).classList.contains('active');
+}
+
+/* ---------- render: everything ---------- */
+function renderAll(){
+  renderPoints();renderBottles();renderDrinks();renderMenu();renderCustom();
+  renderOrders();updateStatusText();renderCtrlRail();renderTimings();
+}
+
+/* ---------- control ---------- */
+function renderCtrlRail(){
+  const el=document.getElementById('ctrlRail'); if(!el)return;
+  const labels=[t('op.tab.control'),t('op.tab.bottles'),t('op.tab.drinks')];
+  el.innerHTML=labels.map((l,i)=>`<span class="srail ${i===0?'on':''}"><span class="n">${i+1}</span>${l}</span>`).join('');
+}
+function renderPoints(){
+  const box=document.getElementById('ptList'); if(!box)return;
+  let h='',lastGroup=null,done=0;
+  S.points.forEach(p=>{
+    if(p.group!==lastGroup){ h+=`<div class="grp">${grpLabel(p.group)}</div>`; lastGroup=p.group; }
+    if(p.recorded)done++;
+    const sel=selPoint===p.name;
+    let badge='';
+    if(/gripper closes/i.test(p.name)) badge=`<span class="gbadge close">${LANG==='it'?'pinza CHIUDE':'gripper CLOSES'}</span>`;
+    else if(/gripper opens/i.test(p.name)) badge=`<span class="gbadge open">${LANG==='it'?'pinza APRE':'gripper OPENS'}</span>`;
+    h+=`<div class="li ${p.recorded?'rec':''} ${sel?'sel':''}" onclick="pickPoint('${escAttr(p.name)}')">
+      <span style="display:flex;align-items:center;gap:10px"><span class="dm"></span>${ptLabel(p.name)}${badge}</span>
+      <span class="meta">${p.recorded?t('recDone'):'—'}</span></div>`;
+  });
+  box.innerHTML=h;
+  const c=document.getElementById('ptCount'); if(c)c.textContent=`${done}/${S.points.length}`;
+}
+function pickPoint(name){ selPoint=name; renderPoints(); }
+async function recordPoint(){ if(!selPoint){toast(t('msg.needPoint'));return;} flash(await api('record_point',{name:selPoint})); renderPoints(); }
+function renderTimings(){
+  const tm=S.timings||{};
+  const set=(id,v)=>{const e=document.getElementById(id); if(e&&document.activeElement!==e)e.value=v;};
+  set('tm-pause', tm.move_pause);
+  set('tm-wait',  tm.move_wait);
+  set('tm-disp',  tm.dispense_pause);
+}
+async function saveTimings(){
+  const num=(id,def)=>{const v=parseFloat(document.getElementById(id).value); return isNaN(v)?def:v;};
+  const body={
+    move_pause:num('tm-pause',0.3),
+    move_wait:num('tm-wait',2.0),
+    dispense_pause:num('tm-disp',0.5)
+  };
+  flash(await api('set_timings',body));
+  renderTimings();
+}
+async function resetPoint(){ if(!selPoint){toast(t('msg.needPoint'));return;} flash(await api('reset_point',{name:selPoint})); renderPoints(); }
+async function resetAllPoints(){ flash(await api('reset_all_points')); selPoint=null; renderPoints(); }
+async function enterDrag(){ flash(await api('drag_enter')); updateStatusText(); }
+async function exitDrag(){ flash(await api('drag_exit')); updateStatusText(); }
+async function gripInit(){ flash(await api('gripper_init')); updateStatusText(); }
+async function testPoints(){ flash(await api('test_points')); }
+async function toggleGrip(){ const r=await api('gripper_toggle'); flash(r); updateStatusText(); }
+async function toggleStop(){ const r=await api('estop_toggle'); flash(r); updateStatusText(); }
+
+function updateStatusText(){
+  const gt=document.getElementById('gripTxt'); if(gt)gt.textContent=S.gripper_open?t('gripOpen'):t('gripClosed');
+  const gc=document.getElementById('gripChip'); if(gc)gc.classList.toggle('live',!!S.gripper_open);
+  const conn=document.getElementById('connChip');
+  const eb=document.getElementById('estopBtn'),et=document.getElementById('estopTxt');
+  if(!conn)return;
+  const setConn=(cls,txt)=>{conn.className='chip '+cls; const s=conn.querySelector('span:last-child'); if(s)s.textContent=txt;};
+  if(S.estop){
+    if(eb)eb.classList.add('armed'); if(et)et.textContent=t('estopReset');
+    setConn('stop',t('stopActive'));
+  }else{
+    if(eb)eb.classList.remove('armed'); if(et)et.textContent=t('op.estop');
+    const st=S.robot.status;
+    if(st==='connected') setConn('live',t('op.connected'));
+    else if(st==='connecting') setConn('',t('op.connecting'));
+    else if(st==='offline') setConn('stop',t('op.offline'));
+    else setConn('',t('op.norobot'));
+  }
+}
+
+/* ---------- bottles ---------- */
+function stepVol(d){ volume=Math.max(0,volume+d); const e=document.getElementById('b-vol'); if(e)e.textContent=volume; }
+function usedSlots(){ return new Set(S.bottles.map(b=>b.slot).filter(Boolean)); }
+function renderBottleForm(){
+  const sel=document.getElementById('b-slot'); if(!sel)return;
+  const used=usedSlots(); const max=S.limits.max_bottles||8;
+  const prev=sel.value;
+  let html='';
+  for(let i=1;i<=max;i++){
+    const taken=used.has(i);
+    html+=`<option value="${i}" ${taken?'disabled':''}>${i}${taken?' · '+(LANG==='it'?'occupata':'used'):''}</option>`;
+  }
+  sel.innerHTML=html;
+  // keep previous choice if still free, else pick first free
+  const free=[...Array(max).keys()].map(k=>k+1).filter(i=>!used.has(i));
+  if(prev && !used.has(parseInt(prev))) sel.value=prev;
+  else if(free.length) sel.value=String(free[0]);
+}
+async function addBottle(){
+  const name=(document.getElementById('b-name').value||'').trim();
+  const slot=parseInt(document.getElementById('b-slot').value||'0')||0;
+  if(!name){toast(t('msg.needName'));return;}
+  const r=await api('add_bottle',{name,slot,volume});
+  if(r.ok){ document.getElementById('b-name').value=''; }
+  else flash(r);
+  renderBottles(); renderBottleForm(); renderIngRows(); renderCustom();
+}
+function renderBottles(){
+  const box=document.getElementById('bottleList'); if(!box)return;
+  if(!S.bottles.length){box.innerHTML=`<div class="empty">—</div>`;return;}
+  box.innerHTML=S.bottles.map(b=>`<div class="li ${selBottleId===b.id?'sel':''}" onclick="selBottleId=${b.id};renderBottles()">
+    <span style="display:flex;align-items:center;gap:10px">
+      <span class="meta" style="color:var(--violet-deep);background:var(--violet-soft);border-color:transparent">#${b.slot||'—'}</span>
+      ${b.name}</span>
+    <span class="meta">${Math.round(b.current_volume_ml)} ml</span></div>`).join('');
+}
+async function removeBottle(){
+  if(selBottleId===null){toast(t('msg.needBottle'));return;}
+  await api('remove_bottle',{id:selBottleId}); selBottleId=null;
+  renderBottles(); renderBottleForm(); renderDrinks(); renderIngRows(); renderCustom(); renderMenu();
+}
+
+/* ---------- drinks ---------- */
+function ingOptions(sel){
+  return [t('none'),...S.bottles.map(b=>b.name)].map(o=>`<option ${o===sel?'selected':''}>${o}</option>`).join('');
+}
+function renderIngRows(){
+  const el=document.getElementById('ingRows'); if(!el)return; let h='';
+  for(let i=1;i<=3;i++)h+=`<div class="cuing" style="grid-template-columns:1fr auto;margin-bottom:12px">
+    <select id="d-ing${i}">${ingOptions(t('none'))}</select>
+    <div class="stepper"><button onclick="bump('d-sh${i}',-1)">−</button><span class="val" id="d-sh${i}">1</span><button onclick="bump('d-sh${i}',1)">+</button></div></div>`;
+  el.innerHTML=h;
+}
+function bump(id,d){const e=document.getElementById(id);const mx=S.limits.max_shots||2;e.textContent=Math.max(1,Math.min(mx,parseInt(e.textContent)+d));}
+async function addDrink(){
+  const name=(document.getElementById('d-name').value||'').trim();
+  if(!name){toast(t('msg.needName'));return;}
+  const ingredients=[];
+  for(let i=1;i<=3;i++){const n=document.getElementById('d-ing'+i).value;
+    if(n!==t('none'))ingredients.push({bottle_name:n,shots:parseInt(document.getElementById('d-sh'+i).textContent)});}
+  if(!ingredients.length){toast(t('msg.needIng'));return;}
+  const r=await api('add_drink',{name,ingredients});
+  if(r.ok){ document.getElementById('d-name').value=''; renderIngRows(); }
+  else flash(r);
+  renderDrinks(); renderMenu();
+}
+function renderDrinks(){
+  const box=document.getElementById('drinkList'); if(!box)return;
+  if(!S.drinks.length){box.innerHTML=`<div class="empty">—</div>`;return;}
+  box.innerHTML=S.drinks.map(d=>`<div class="li ${selDrinkId===d.id?'sel':''}" onclick="selDrinkId=${d.id};renderDrinks()">
+    <span>${d.name}</span><span class="meta">${d.ingredients.map(x=>x.bottle_name.split(' ')[0]+'×'+x.shots).join(' · ')}</span></div>`).join('');
+}
+async function removeDrink(){
+  if(selDrinkId===null){toast(t('msg.needDrink'));return;}
+  await api('remove_drink',{id:selDrinkId}); selDrinkId=null;
+  renderDrinks(); renderMenu();
+}
+
+/* ---------- save / load / new setup ---------- */
+async function saveSetup(){ flash(await api('save')); }
+async function newSetup(){ flash(await api('new_setup')); selPoint=selBottleId=selDrinkId=null; cuPreset=0; renderAll(); opTab('control'); }
+
+function openLoad(){
+  document.getElementById('ov-load').classList.add('active');
+  renderSetupList();
+}
+function closeLoad(){ document.getElementById('ov-load').classList.remove('active'); }
+async function renderSetupList(){
+  const box=document.getElementById('setupList');
+  box.innerHTML=`<div class="empty">…</div>`;
+  const r=await api('list_setups');
+  const setups=(r&&r.setups)||[];
+  if(!setups.length){ box.innerHTML=`<div class="empty">${t('load.empty')}</div>`; return; }
+  box.innerHTML=setups.map(s=>`<div class="li" onclick="loadSetup('${escAttr(s.id)}')">
+    <span style="display:flex;flex-direction:column;gap:2px;min-width:0">
+      <span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.label}</span>
+      <span style="color:var(--faint);font-size:12px">${s.custom?s.date+' · ':''}${s.bottles} ${t('op.tab.bottles').toLowerCase()} · ${s.drinks} ${t('op.tab.drinks').toLowerCase()} · ${s.points_recorded}/${s.points_total} pts</span>
+    </span>
+    <span style="display:flex;gap:8px;align-items:center;flex:none">
+      <button class="btn" style="padding:6px 11px;font-size:12px" onclick="event.stopPropagation();renameSetup('${escAttr(s.id)}','${escAttr(s.label)}')">${t('load.rename')}</button>
+      <span class="meta">${LANG==='it'?'Carica':'Load'}</span>
+    </span></div>`).join('');
+}
+async function renameSetup(id,current){
+  const name=window.prompt(t('load.renamePrompt'),current||'');
+  if(name===null)return;
+  flash(await api('rename_setup',{id,name:name.trim()}));
+  renderSetupList();
+}
+async function loadSetup(id){
+  const r=await api('load_setup',{id});
+  if(r.ok){ closeLoad(); selPoint=selBottleId=selDrinkId=null; cuPreset=0; renderAll(); opTab('control'); }
+  flash(r);
+}
+
+/* add Load / New / Save buttons into the operator sidebar footer (matches design) */
+function injectOpFooter(){
+  const foot=document.querySelector('#v-op .sb-foot');
+  if(!foot||document.getElementById('loadNav'))return;
+  const make=(id,icon,key,fn)=>{
+    const b=document.createElement('button');
+    b.className='navbtn'; b.id=id;
+    b.innerHTML=icon+`<span data-i18n="${key}">${t(key)}</span>`;
+    b.onclick=fn; return b;
+  };
+  const back=foot.firstChild;
+  foot.insertBefore(make('loadNav',icList,'op.load',openLoad),back);
+  foot.insertBefore(make('newNav',icPlus,'op.new',newSetup),back);
+  foot.insertBefore(make('saveNav',icPin,'op.save',saveSetup),back);
+}
+
+/* ---------- customer ---------- */
+function setMode(m){cuMode=m;
+  document.getElementById('mt-preset').classList.toggle('on',m==='preset');
+  document.getElementById('mt-custom').classList.toggle('on',m==='custom');
+  document.getElementById('presetPane').style.display=m==='preset'?'block':'none';
+  document.getElementById('customPane').style.display=m==='custom'?'block':'none';
+}
+function renderMenu(){
+  const box=document.getElementById('menuList'); if(!box)return;
+  if(!S.drinks.length){box.innerHTML=`<div class="empty">—</div>`;return;}
+  if(cuPreset>=S.drinks.length)cuPreset=0;
+  box.innerHTML=S.drinks.map((d,i)=>`<button class="drinkopt ${cuPreset===i?'on':''}" onclick="cuPreset=${i};renderMenu()">
+    <span><b>${d.name}</b><div class="ing">${d.ingredients.map(x=>x.bottle_name).join(' · ')}</div></span>
+    <span class="tick">${cuPreset===i?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>':''}</span></button>`).join('');
+}
+function renderCustom(){
+  const el=document.getElementById('customPane'); if(!el)return; let h='';
+  for(let i=1;i<=3;i++)h+=`<div class="cuing"><span class="lab">${t('ing')} ${i}</span>
+    <div style="display:flex;gap:12px;align-items:center"><select id="x-ing${i}" style="min-width:200px">${ingOptions(t('none'))}</select>
+    <div class="stepper"><button onclick="bump('x-sh${i}',-1)">−</button><span class="val" id="x-sh${i}">1</span><button onclick="bump('x-sh${i}',1)">+</button></div></div></div>`;
+  el.innerHTML=h;
+}
+async function placeOrder(){
+  let payload;
+  if(cuMode==='preset'){
+    const d=S.drinks[cuPreset]; if(!d){toast(t('msg.noDrink'));return;}
+    payload={mode:'preset',drink_id:d.id};
+  }else{
+    const ingredients=[];
+    for(let i=1;i<=3;i++){const n=document.getElementById('x-ing'+i).value;
+      if(n!==t('none'))ingredients.push({bottle_name:n,shots:parseInt(document.getElementById('x-sh'+i).textContent)});}
+    if(!ingredients.length){toast(t('msg.needIng'));return;}
+    payload={mode:'custom',ingredients};
+  }
+  const r=await api('order',payload);
+  if(!r.ok){ flash(r); return; }
+  runPrep(r.order);
+}
+
+/* ---------- orders ---------- */
+function updateBadge(){const b=document.getElementById('orderBadge'); if(!b)return; b.textContent=newOrders; b.classList.toggle('show',newOrders>0);}
+function renderOrders(){
+  const box=document.getElementById('orderList'); if(!box)return;
+  if(!S.orders.length){box.innerHTML=`<div class="empty">${t('op.noOrders')}</div>`;return;}
+  box.innerHTML=S.orders.map((o,i)=>`<div class="ordercard ${i===0?'new':''}">
+    <div class="top"><span class="nm">${o.name}</span><span class="tm">${o.time}</span></div>
+    <div class="rc">${o.recipe}</div></div>`).join('');
+}
+
+/* ---------- preparation overlay (live from backend) ---------- */
+function runPrep(order){
+  prepActive=true;
+  const p=document.getElementById('prep'); p.classList.add('active');
+  document.getElementById('prep-title').textContent=t('prep');
+  document.getElementById('prep-recipe').textContent=(order&&order.recipe)||'';
+  document.getElementById('prep-done').style.display='none';
+  const fill=document.getElementById('fill'),bar=document.getElementById('prep-bar');
+  fill.setAttribute('y','130');fill.setAttribute('height','0');bar.style.width='0';
+  pollExec();
+}
+async function pollExec(){
+  if(!prepActive)return;
+  let e;
+  try{ e=await (await fetch('/api/exec')).json(); }catch(_){ setTimeout(pollExec,600); return; }
+  const total=e.total||6;
+  const prog=Math.max(0,Math.min(1,(e.phase)/total));
+  document.getElementById('prep-bar').style.width=(prog*100)+'%';
+  const fh=Math.round(prog*120),fill=document.getElementById('fill');
+  fill.setAttribute('height',fh);fill.setAttribute('y',130-fh);
+  const steps=t('steps');
+  const stepEl=document.getElementById('prep-step');
+  if(!e.done){
+    const idx=Math.min(e.phase,steps.length-1);
+    stepEl.textContent=steps[idx]||e.step||'';
+    setTimeout(pollExec,500);
+  }else{
+    document.getElementById('prep-bar').style.width='100%';
+    fill.setAttribute('height',120);fill.setAttribute('y',10);
+    document.getElementById('prep-title').textContent=t('ready');
+    stepEl.textContent=e.simulated?t('prep.sim'):t('salute');
+    document.getElementById('prep-done').style.display='inline-flex';
+    refresh();
+  }
+}
+function closePrep(){prepActive=false;document.getElementById('prep').classList.remove('active');}
+
+/* ---------- supervisor ---------- */
+let logCursor=0, supPollOn=false;
+async function supCmd(action){
+  const r=await api(action);
+  flash(r);
+  updateStatusText();
+}
+function clearTerm(){ const el=document.getElementById('term'); if(el)el.innerHTML=''; }
+function termClass(text){
+  if(/\[EXECUTOR\]|✅|✓/.test(text))return 'exec';
+  if(/error|❌|fail/i.test(text))return 'err';
+  if(/⚠|warn/i.test(text))return 'warn';
+  if(/\[E-STOP\]|\[HOME\]|\[ROBOT|\[WEB\]|\[GRIPPER\]/.test(text))return 'evt';
+  return '';
+}
+async function pollLog(){
+  if(!supPollOn){return;}
+  try{
+    const r=await fetch('/api/log?after='+logCursor);
+    const d=await r.json();
+    if(d.lines&&d.lines.length){
+      const term=document.getElementById('term');
+      const atBottom = term.scrollHeight-term.scrollTop-term.clientHeight < 40;
+      d.lines.forEach(l=>{
+        logCursor=Math.max(logCursor,l.i);
+        const div=document.createElement('div');
+        div.className='ln '+termClass(l.t);
+        div.textContent=l.t;
+        term.appendChild(div);
+      });
+      while(term.childNodes.length>800)term.removeChild(term.firstChild);
+      if(atBottom)term.scrollTop=term.scrollHeight;
+    }
+  }catch(_){}
+  // refresh supervisor connection chip
+  try{ const s=await (await fetch('/api/state')).json(); S=s; updateSupConn(); }catch(_){}
+  setTimeout(pollLog,900);
+}
+function updateSupConn(){
+  const c=document.getElementById('supConn'); if(!c)return;
+  const st=S.robot.status, set=(cls,txt)=>{c.className='chip '+cls;c.querySelector('span:last-child').textContent=txt;};
+  if(st==='connected')set('live',t('op.connected'));
+  else if(st==='connecting')set('',t('op.connecting'));
+  else if(st==='offline')set('stop',t('op.offline'));
+  else set('',t('op.norobot'));
+}
+function startSupervisor(){
+  if(supPollOn)return;
+  supPollOn=true; logCursor=0; clearTerm();
+  const term=document.getElementById('term');
+  const intro=document.createElement('div'); intro.className='ln evt'; intro.textContent=t('sup.intro');
+  term.appendChild(intro);
+  updateSupConn(); pollLog();
+}
+
+/* ---------- popout: customer + supervisor on a second screen ---------- */
+function popoutCustomer(){
+  let opened=0;
+  try{ if(window.open(location.pathname+'?view=customer','rb_customer','width=1100,height=760'))opened++; }catch(_){}
+  try{ if(window.open(location.pathname+'?view=supervisor','rb_supervisor','width=900,height=680'))opened++; }catch(_){}
+  if(opened===0){ toast(t('msg.popblock')); go('cu'); }
+  else if(opened===1){ toast(t('msg.popblock')); }
+}
+
+/* ---------- password (kept; entry stays open like the original design) ---------- */
+function openPw(){document.getElementById('ov-pw').classList.add('active');setTimeout(()=>document.getElementById('pw-input').focus(),50);}
+function closePw(){document.getElementById('ov-pw').classList.remove('active');document.getElementById('pw-input').value='';}
+function submitPw(){if(!document.getElementById('pw-input').value){return;}closePw();go('op');}
+
+/* ---------- toast ---------- */
+let toastT;function toast(m){const el=document.getElementById('toast');el.textContent=m;el.style.opacity='1';el.style.transform='translateX(-50%) translateY(0)';clearTimeout(toastT);toastT=setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(-50%) translateY(20px)';},2200);}
+
+/* ---------- helpers ---------- */
+function escAttr(s){return String(s).replace(/'/g,"\\'");}
+
+/* ---------- live polling (status + orders) ---------- */
+async function pollState(){
+  try{
+    const r=await fetch('/api/state'); const ns=await r.json();
+    // detect new orders for the operator badge
+    if(ns.orders.length>lastOrderCount && !opTabActive('orders')){
+      newOrders+=(ns.orders.length-lastOrderCount);
+    }
+    lastOrderCount=ns.orders.length;
+    S=ns;
+    updateStatusText(); updateBadge();
+    // re-render lists that hold no in-progress user input
+    if(opTabActive('control')){renderPoints();renderTimings();}
+    if(opTabActive('bottles')){renderBottleForm();renderBottles();}
+    if(opTabActive('drinks'))renderDrinks();
+    if(opTabActive('orders')){newOrders=0;updateBadge();renderOrders();}
+  }catch(_){}
+  setTimeout(pollState,2500);
+}
+
+/* ---------- boot ---------- */
+(async function boot(){
+  const iconMap={icCpu,icGlass,icArrow,icPopout,icControl,icBottle,icList,icBell,icBack,icPower,icHand,icPin,icPlus,icSave};
+  const app=document.querySelector('.app');
+  app.innerHTML=app.innerHTML.replace(/\$\{(\w+)\}/g,(m,k)=>iconMap[k]!==undefined?iconMap[k]:m);
+  injectOpFooter();
+  translatePage();
+  await refresh();
+  lastOrderCount=S.orders.length;
+  updateStatusText();renderMenu();renderCustom();
+  const params=new URLSearchParams(location.search);
+  if(params.get('view')==='customer'){go('cu');}
+  else if(params.get('view')==='supervisor'){go('sup');}
+  else if(params.get('view')==='operator'){go('op');}
+  pollState();
+})();
+</script>
+</body>
+</html>

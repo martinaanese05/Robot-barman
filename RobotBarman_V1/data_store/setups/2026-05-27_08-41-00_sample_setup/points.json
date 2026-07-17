@@ -1,0 +1,233 @@
+{
+  "setup_timestamp": "2026-05-27_08-41-00_sample",
+  "points": [
+    {
+      "name": "Home Position",
+      "joints": [
+        0.0001,
+        0.0,
+        0.0001,
+        -0.0007,
+        0.0001,
+        -0.004
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Glass - Approach",
+      "joints": [
+        -138.6587,
+        1.7569,
+        103.7904,
+        -49.2717,
+        -4.2748,
+        17.2275
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Glass - Grasp",
+      "joints": [
+        -89.903,
+        29.7305,
+        136.0197,
+        -51.443,
+        -4.0399,
+        -23.7639
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Glass - Lift",
+      "joints": [
+        -14.977,
+        -7.7343,
+        117.8126,
+        -31.8661,
+        -5.6625,
+        9.5338
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Glass - Move to Table",
+      "joints": [
+        -3.0829,
+        15.8763,
+        139.6634,
+        -31.5157,
+        -3.215,
+        -40.4251
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Glass - Place Down",
+      "joints": [
+        4.5534,
+        32.0388,
+        128.0615,
+        -38.4438,
+        0.3991,
+        -34.8554
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 1 - Approach",
+      "joints": [
+        25.1998,
+        47.8803,
+        91.3987,
+        -25.5151,
+        -0.0518,
+        -24.2321
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 1 - Pour",
+      "joints": [
+        25.2935,
+        46.1923,
+        87.5795,
+        -27.5709,
+        -1.4574,
+        -9.4347
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 2 - Approach",
+      "joints": [
+        30.2406,
+        44.6953,
+        101.329,
+        -31.5019,
+        -3.0695,
+        -24.0673
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 2 - Pour",
+      "joints": [
+        30.2605,
+        40.8086,
+        101.0845,
+        -31.0976,
+        -1.6017,
+        -13.7649
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Bottle 3 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 3 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 4 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 4 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 5 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 5 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 6 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 6 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 7 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 7 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 8 - Approach",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Bottle 8 - Pour",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Serve - Grasp Glass",
+      "joints": [
+        30.2134,
+        23.0019,
+        147.6866,
+        -50.6145,
+        -2.2393,
+        -31.417
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Serve - Move to Customer",
+      "joints": [
+        -9.9135,
+        23.0047,
+        137.008,
+        -50.5788,
+        -6.3153,
+        -31.4157
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Serve - Place Glass",
+      "joints": [
+        -53.6216,
+        22.9893,
+        140.748,
+        -58.8131,
+        -1.3028,
+        -16.0096
+      ],
+      "recorded": true
+    },
+    {
+      "name": "Return - Home Position",
+      "joints": [
+        -53.6784,
+        11.8369,
+        99.6705,
+        -76.1525,
+        49.3157,
+        -16.0259
+      ],
+      "recorded": true
+    }
+  ]
+}

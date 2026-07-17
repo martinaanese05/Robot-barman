@@ -1,0 +1,47 @@
+{
+  "setup_timestamp": "2026-07-15_16-19-34",
+  "drinks": [
+    {
+      "id": 1,
+      "name": "Caribbean bitter",
+      "ingredients": [
+        {
+          "bottle_id": 7,
+          "bottle_name": "Rum",
+          "shots": 1
+        },
+        {
+          "bottle_id": 11,
+          "bottle_name": "Campari",
+          "shots": 2
+        },
+        {
+          "bottle_id": 12,
+          "bottle_name": "White wine",
+          "shots": 1
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Tequila rosata",
+      "ingredients": [
+        {
+          "bottle_id": 5,
+          "bottle_name": "Tequila",
+          "shots": 1
+        },
+        {
+          "bottle_id": 8,
+          "bottle_name": "Aperol",
+          "shots": 1
+        },
+        {
+          "bottle_id": 10,
+          "bottle_name": "Still water",
+          "shots": 2
+        }
+      ]
+    }
+  ]
+}

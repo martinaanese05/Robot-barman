@@ -1,0 +1,69 @@
+{
+  "setup_timestamp": "2026-07-15_16-19-34",
+  "bottles": [
+    {
+      "id": 5,
+      "name": "Tequila",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 500.0,
+      "slot": 1
+    },
+    {
+      "id": 6,
+      "name": "Vodka",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 500.0,
+      "slot": 2
+    },
+    {
+      "id": 7,
+      "name": "Rum",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 380.0,
+      "slot": 3
+    },
+    {
+      "id": 8,
+      "name": "Aperol",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 500.0,
+      "slot": 4
+    },
+    {
+      "id": 9,
+      "name": "Gin",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 500.0,
+      "slot": 5
+    },
+    {
+      "id": 10,
+      "name": "Still water",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 500.0,
+      "slot": 6
+    },
+    {
+      "id": 11,
+      "name": "Campari",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 260.0,
+      "slot": 7
+    },
+    {
+      "id": 12,
+      "name": "White wine",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 380.0,
+      "slot": 8
+    }
+  ]
+}

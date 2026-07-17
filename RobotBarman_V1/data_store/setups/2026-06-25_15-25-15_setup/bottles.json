@@ -1,0 +1,69 @@
+{
+  "setup_timestamp": "2026-06-25_15-25-15",
+  "bottles": [
+    {
+      "id": 1,
+      "name": "Bottiglia 1",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 470.0,
+      "slot": 1
+    },
+    {
+      "id": 2,
+      "name": "Bottiglia2",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 440.0,
+      "slot": 2
+    },
+    {
+      "id": 3,
+      "name": "Bottiglia3",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 500.0,
+      "slot": 3
+    },
+    {
+      "id": 4,
+      "name": "Bottiglia4",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 500.0,
+      "slot": 4
+    },
+    {
+      "id": 5,
+      "name": "Bottiglia5",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 500.0,
+      "slot": 5
+    },
+    {
+      "id": 6,
+      "name": "Bottiglia6",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 500.0,
+      "slot": 6
+    },
+    {
+      "id": 7,
+      "name": "Bottiglia7",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 500.0,
+      "slot": 7
+    },
+    {
+      "id": 8,
+      "name": "Bottiglia8",
+      "content": "",
+      "initial_volume_ml": 500.0,
+      "current_volume_ml": 440.0,
+      "slot": 8
+    }
+  ]
+}

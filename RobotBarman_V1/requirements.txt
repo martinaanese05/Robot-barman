@@ -1,0 +1,12 @@
+# Robot Barman - requirements
+# Python 3.8+
+
+# Web GUI (default, `python main.py`):
+#   Uses ONLY the Python standard library - no extra packages needed.
+
+# Dobot CR5 SDK (dobot_api.py) needs these to talk to the real arm:
+numpy
+requests
+
+# Legacy PyQt5 desktop GUI (optional, only for `python main_qt.py`):
+PyQt5==5.15.7

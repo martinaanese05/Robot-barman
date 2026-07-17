@@ -1,0 +1,30 @@
+{
+  "setup_timestamp": "2026-05-27_08-42-34",
+  "points": [
+    {
+      "name": "Point 1",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Point 2",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Point 3",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Point 4",
+      "joints": null,
+      "recorded": false
+    },
+    {
+      "name": "Point 5",
+      "joints": null,
+      "recorded": false
+    }
+  ]
+}

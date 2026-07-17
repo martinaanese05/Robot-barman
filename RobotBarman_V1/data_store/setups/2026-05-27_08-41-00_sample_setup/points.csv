@@ -1,0 +1,27 @@
+point_name,joint1,joint2,joint3,joint4,joint5,joint6
+Home Position,0.0001,0.0,0.0001,-0.0007,0.0001,-0.004
+Glass - Approach,-138.6587,1.7569,103.7904,-49.2717,-4.2748,17.2275
+Glass - Grasp,-89.903,29.7305,136.0197,-51.443,-4.0399,-23.7639
+Glass - Lift,-14.977,-7.7343,117.8126,-31.8661,-5.6625,9.5338
+Glass - Move to Table,-3.0829,15.8763,139.6634,-31.5157,-3.215,-40.4251
+Glass - Place Down,4.5534,32.0388,128.0615,-38.4438,0.3991,-34.8554
+Bottle 1 - Approach,25.1998,47.8803,91.3987,-25.5151,-0.0518,-24.2321
+Bottle 1 - Pour,25.2935,46.1923,87.5795,-27.5709,-1.4574,-9.4347
+Bottle 2 - Approach,30.2406,44.6953,101.329,-31.5019,-3.0695,-24.0673
+Bottle 2 - Pour,30.2605,40.8086,101.0845,-31.0976,-1.6017,-13.7649
+Bottle 3 - Approach,,,,,,
+Bottle 3 - Pour,,,,,,
+Bottle 4 - Approach,,,,,,
+Bottle 4 - Pour,,,,,,
+Bottle 5 - Approach,,,,,,
+Bottle 5 - Pour,,,,,,
+Bottle 6 - Approach,,,,,,
+Bottle 6 - Pour,,,,,,
+Bottle 7 - Approach,,,,,,
+Bottle 7 - Pour,,,,,,
+Bottle 8 - Approach,,,,,,
+Bottle 8 - Pour,,,,,,
+Serve - Grasp Glass,30.2134,23.0019,147.6866,-50.6145,-2.2393,-31.417
+Serve - Move to Customer,-9.9135,23.0047,137.008,-50.5788,-6.3153,-31.4157
+Serve - Place Glass,-53.6216,22.9893,140.748,-58.8131,-1.3028,-16.0096
+Return - Home Position,-53.6784,11.8369,99.6705,-76.1525,49.3157,-16.0259
