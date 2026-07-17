@@ -1,6 +1,8 @@
 <img width="1287" height="1170" alt="IMG_7564" src="https://github.com/user-attachments/assets/be05e6bc-d133-4bad-9625-4a63c76d0c54" />
 
-La versione itaiana è in fondo
+
+
+La versione italiana è in fondo
 
 *Project developed between April 2026 and July 2026. All the equipment was provided by Asperastra, Trieste.*
 
